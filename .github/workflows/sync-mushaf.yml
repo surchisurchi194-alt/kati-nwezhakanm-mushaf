@@ -17,10 +17,7 @@ jobs:
               continue
             fi
             URL="https://cdn.quran.ws/svg/pages/v2.0.0/hafs-kfqc-1441/${i}.svg"
-            curl -fsSL --retry 3 --retry-delay 2 "$URL" -o "$OUT" || {
-              echo "Failed page $i"
-              exit 1
-            }
+            curl -fsSL --retry 3 --retry-delay 2 "$URL" -o "$OUT" || exit 1
           done
           ls -1 svg/*.svg | wc -l
       - name: Commit SVGs to repository
