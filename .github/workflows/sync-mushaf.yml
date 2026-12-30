@@ -1,0 +1,32 @@
+name: Sync 604 Mushaf SVGs
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download 604 SVG pages from quran.ws v2.0.0
+        run: |
+          mkdir -p svg
+          for i in $(seq -w 1 604); do
+            OUT="svg/${i}.svg"
+            if [ -s "$OUT" ] && grep -q "<svg" "$OUT"; then
+              continue
+            fi
+            URL="https://cdn.quran.ws/svg/pages/v2.0.0/hafs-kfqc-1441/${i}.svg"
+            curl -fsSL --retry 3 --retry-delay 2 "$URL" -o "$OUT" || {
+              echo "Failed page $i"
+              exit 1
+            }
+          done
+          ls -1 svg/*.svg | wc -l
+      - name: Commit SVGs to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add svg
+          git diff --cached --quiet || git commit -m "Add 604 Hafs 1441H SVG Mushaf pages"
+          git push
